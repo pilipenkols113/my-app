@@ -7,7 +7,7 @@ pkgs.stdenv.mkDerivation rec {
   src = pkgs.fetchurl {
     url = "https://github.com/Happ-proxy/happ-desktop/releases/download/${version}/Happ.linux.x64.deb";
     # Хэш можно получить командой: nix-prefetch-url --type sha256 <URL>
-    hash = ""; 
+    hash = "sha256-MuVD7HlLw2XmCbTU91jPUrsxPwY7l7q7gomcIJ6a8CI"; 
   };
 
   # Инструменты, необходимые во время сборки
