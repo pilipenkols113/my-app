@@ -1,7 +1,9 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 
 let
   cfg = config.services.happ;
+  # Берем пакет напрямую из нашего flake!
+  happPkg = inputs.happ-package.packages.${pkgs.system}.default;
 in
 {
   options.services.happ = {
@@ -9,8 +11,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Устанавливаем сам пакет в систему
-    environment.systemPackages = [ pkgs.happ ];
+    # Добавляем пакет в систему
+    environment.systemPackages = [ happPkg ];
 
     # Создаем системный сервис для демона
     systemd.services.happd = {
@@ -20,12 +22,9 @@ in
       
       serviceConfig = {
         Type = "simple";
-        ExecStart = "${pkgs.happ}/bin/happd";
+        ExecStart = "${happPkg}/bin/happd";
         Restart = "on-failure";
         RestartSec = "5s";
-        # Демону нужны права для создания TUN-интерфейса
-        # В зависимости от версии, ему может понадобиться запуск от root
-        # или специфические capabilities.
         User = "root"; 
       };
     };

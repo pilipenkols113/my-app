@@ -59,14 +59,28 @@ pkgs.stdenv.mkDerivation rec {
   installPhase = ''
     runHook preInstall
     
-    mkdir -p $out/bin $out/opt
+    mkdir -p $out/bin $out/opt $out/share
     cp -r opt/happ $out/opt/
     
-    # Создаем обертку (wrapper) для запуска GUI приложения
+    # Копируем ярлыки и иконки из .deb в NixOS
+    if [ -d usr/share ]; then
+      cp -r usr/share/* $out/share/
+    fi
+    
+    # Патчим ярлык, чтобы он указывал на правильный путь в Nix
+    if [ -f $out/share/applications/happ.desktop ]; then
+      substituteInPlace $out/share/applications/happ.desktop \
+        --replace "/opt/happ/bin/Happ" "$out/bin/happ" || true
+    elif [ -f $out/share/applications/Happ.desktop ]; then
+      substituteInPlace $out/share/applications/Happ.desktop \
+        --replace "/opt/happ/bin/Happ" "$out/bin/happ" || true
+    fi
+    
+    # Создаем обертку (wrapper) для запуска GUI приложения из консоли
     makeWrapper $out/opt/happ/bin/Happ $out/bin/happ \
       --prefix LD_LIBRARY_PATH : $out/opt/happ/lib
-    
-    # Симлинк для фонового демона, если он существует
+      
+    # Симлинк для фонового демона
     if [ -f $out/opt/happ/bin/happd ]; then
       ln -s $out/opt/happ/bin/happd $out/bin/happd
     fi
